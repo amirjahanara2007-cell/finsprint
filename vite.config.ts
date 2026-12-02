@@ -27,6 +27,15 @@ export default defineConfig(() => {
           }
           if (fs.existsSync(distDir)) {
             fs.writeFileSync(path.resolve(distDir, '.nojekyll'), '');
+            const distIndex = path.resolve(distDir, 'index.html');
+            if (fs.existsSync(distIndex)) {
+              fs.copyFileSync(distIndex, path.resolve(distDir, '404.html'));
+            }
+            // Also publish ready-to-serve static build to /docs so GitHub Pages
+            // works immediately even with "Deploy from a branch -> /docs"
+            const docsDir = path.resolve(__dirname, 'docs');
+            fs.rmSync(docsDir, {recursive: true, force: true});
+            fs.cpSync(distDir, docsDir, {recursive: true, force: true});
           }
         },
       },
